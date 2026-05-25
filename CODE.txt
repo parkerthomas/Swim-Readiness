@@ -1,0 +1,497 @@
+﻿<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SwimReadiness - Personal Performance Tracker</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .page-view { display: none; }
+        .page-view.active { display: block; }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-50 font-sans flex flex-col antialiased selection:bg-teal-500 selection:text-slate-950">
+
+
+    <div id="auth-page" class="page-view active min-h-screen flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-md shadow-2xl space-y-6">
+            <div class="text-center space-y-2">
+                <div class="inline-flex bg-gradient-to-br from-teal-500 to-emerald-600 p-3 rounded-xl text-slate-950 shadow-lg shadow-teal-500/10 mb-2">
+                    <i data-lucide="shield" class="w-8 h-8"></i>
+                </div>
+                <h1 class="text-2xl font-black tracking-tight text-white">SWIMREADINESS</h1>
+                <p class="text-xs text-slate-400 font-mono uppercase tracking-wider">Personal Tactical Readiness Pipeline</p>
+            </div>
+
+
+            <div class="flex border-b border-slate-800 text-sm">
+                <button onclick="toggleAuthMode('signup')" id="tab-signup-btn" class="flex-1 pb-2 font-bold text-teal-400 border-b-2 border-teal-500 transition-all cursor-pointer">Create Account</button>
+                <button onclick="toggleAuthMode('login')" id="tab-login-btn" class="flex-1 pb-2 font-medium text-slate-500 transition-all cursor-pointer">Sign In</button>
+            </div>
+
+
+            <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                <div id="name-field">
+                    <label class="block text-xs text-slate-400 mb-1.5 font-mono">YOUR NAME / CALLSIGN</label>
+                    <input type="text" id="auth-name" placeholder="e.g., Cadet Parker" class="w-full bg-slate-950 border border-slate-800 focus:border-teal-500 rounded-lg px-3 py-2 text-sm text-white placeholder:text-slate-700 outline-none transition-all" />
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1.5 font-mono">EMAIL ADDRESS</label>
+                    <input type="email" id="auth-email" placeholder="name@domain.com" class="w-full bg-slate-950 border border-slate-800 focus:border-teal-500 rounded-lg px-3 py-2 text-sm text-white placeholder:text-slate-700 outline-none transition-all" required />
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1.5 font-mono">PASSWORD</label>
+                    <input type="password" id="auth-password" placeholder="••••••••" class="w-full bg-slate-950 border border-slate-800 focus:border-teal-500 rounded-lg px-3 py-2 text-sm text-white placeholder:text-slate-700 outline-none transition-all" required />
+                </div>
+
+
+                <button type="submit" id="auth-submit-btn" class="w-full mt-2 py-2.5 bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold rounded-lg text-xs tracking-wider uppercase shadow-lg shadow-teal-500/10 transition-colors cursor-pointer">
+                    Initialize Account
+                </button>
+            </form>
+        </div>
+    </div>
+
+
+    <div id="app-dashboard" class="page-view flex-1 flex flex-col">
+        <header class="border-b border-slate-800 bg-slate-900/50 backdrop-blur-md sticky top-0 z-50 px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-br from-teal-500 to-emerald-600 p-2 rounded-lg text-slate-950 shadow-lg shadow-teal-500/10">
+                    <i data-lucide="shield" class="w-5 h-5"></i>
+                </div>
+                <h1 class="text-lg font-black text-white tracking-tight">SWIMREADINESS</h1>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <div class="hidden sm:flex items-center gap-2 bg-slate-800/80 border border-slate-700/50 px-3 py-1.5 rounded-full text-xs font-mono">
+                    <i data-lucide="user" class="w-3.5 h-3.5 text-teal-400"></i>
+                    <span id="header-user-name" class="text-slate-300 font-medium">--</span>
+                    <span class="text-slate-500">|</span>
+                    <span id="header-user-streak" class="text-emerald-400 font-bold">0D STREAK</span>
+                </div>
+                <button onclick="logout()" class="p-2 bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-lg text-slate-400 hover:text-rose-400 transition-colors cursor-pointer" title="Log Out">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </header>
+
+
+        <main class="flex-1 max-w-4xl w-full mx-auto p-4 md:p-6 pb-24">
+            
+            <div id="sub-dashboard" class="sub-view space-y-6">
+                <div class="relative overflow-hidden bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-teal-500/5 rounded-full blur-2xl pointer-events-none"></div>
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                        <div>
+                            <span class="text-xs font-mono tracking-widest text-teal-400 uppercase font-semibold">Personal Performance Vector</span>
+                            <h2 class="text-2xl font-bold text-white mt-1">Mission Readiness Index</h2>
+                            <p class="text-slate-400 text-sm mt-2 max-w-md">Your overall score maps your sleep discipline, physical fatigue recovery, and training data against optimal readiness parameters.</p>
+                            
+                            <div id="mri-status-badge" class="mt-4 inline-flex items-center gap-2 px-3 py-1 rounded-md bg-slate-800 border border-slate-700 text-slate-400 text-xs font-mono font-bold">
+                                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                                <span id="mri-status-text">No Daily Data Logged</span>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center justify-center bg-slate-950 border-2 border-slate-800 w-32 h-32 rounded-full relative shadow-inner">
+                            <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="40" stroke="#1e293b" stroke-width="6" fill="transparent" />
+                                <circle id="progress-circle" cx="50" cy="50" r="40" stroke="#334155" stroke-width="6" fill="transparent" 
+                                        stroke-dasharray="251.2" stroke-dashoffset="251.2" stroke-linecap="round" />
+                            </svg>
+                            <div class="absolute text-center">
+                                <span id="mri-score-text" class="text-3xl font-black font-mono tracking-tighter text-slate-500">--</span>
+                                <span class="text-[10px] font-bold block text-slate-500 tracking-wider">MRI %</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-4 flex items-center gap-4">
+                        <div class="p-3 bg-blue-500/10 rounded-lg text-blue-400"><i data-lucide="activity" class="w-5 h-5"></i></div>
+                        <div>
+                            <p class="text-xs text-slate-500 font-mono">AGGREGATE VOLUME</p>
+                            <p class="text-lg font-bold font-mono text-white"><span id="stat-yards">0</span> <span class="text-xs text-slate-400 font-sans">yds</span></p>
+                        </div>
+                    </div>
+
+
+                    <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-4 flex items-center gap-4">
+                        <div class="p-3 bg-indigo-500/10 rounded-lg text-indigo-400"><i data-lucide="moon" class="w-5 h-5"></i></div>
+                        <div>
+                            <p class="text-xs text-slate-500 font-mono">AVERAGE SLEEP</p>
+                            <p class="text-lg font-bold font-mono text-white"><span id="stat-sleep">0</span> <span class="text-xs text-slate-400 font-sans">hrs</span></p>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="bg-gradient-to-r from-slate-900 to-teal-950/40 border border-slate-800 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-sm font-bold text-white">Daily Operational Briefing Needed</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Commit metrics data to update your index dashboard status metrics.</p>
+                    </div>
+                    <button onclick="switchSubTab('log')" class="whitespace-nowrap inline-flex items-center justify-center gap-2 px-4 py-2 bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold rounded-lg text-xs tracking-wider uppercase shadow-lg shadow-teal-500/10 cursor-pointer">
+                        <i data-lucide="plus" class="w-4 h-4 stroke-[3]"></i> Log Metrics
+                    </button>
+                </div>
+            </div>
+
+
+            <div id="sub-log" class="sub-view hidden space-y-6">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                    <div class="border-b border-slate-800 pb-4 mb-6">
+                        <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                            <i data-lucide="activity" class="text-teal-400 w-5 h-5"></i> File Operational Metrics
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-1">Submit authentic indicators to parse your exact readiness level.</p>
+                    </div>
+
+
+                    <form id="logForm" onsubmit="handleLogSubmit(event)" class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-4">
+                                <h3 class="text-xs font-mono uppercase tracking-widest text-teal-400 font-bold border-b border-slate-800/60 pb-1">Athletics Logging</h3>
+                                <div>
+                                    <label class="block text-xs text-slate-400 mb-1.5 font-mono">SWIMMING VOLUME (YARDS)</label>
+                                    <input type="number" id="input-yards" placeholder="e.g., 4500" class="w-full bg-slate-950 border border-slate-800 focus:border-teal-500 rounded-lg px-3 py-2 text-sm text-white font-mono placeholder:text-slate-700 outline-none transition-all" required />
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-400 mb-1.5 font-mono">PRIMARY STROKE FOCUS</label>
+                                    <select id="input-stroke" class="w-full bg-slate-950 border border-slate-800 focus:border-teal-500 rounded-lg px-3 py-2 text-sm text-white outline-none transition-all">
+                                        <option>Freestyle</option>
+                                        <option>Butterfly</option>
+                                        <option>Backstroke</option>
+                                        <option>Breaststroke</option>
+                                        <option>Individual Medley (IM)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+
+                            <div class="space-y-4">
+                                <h3 class="text-xs font-mono uppercase tracking-widest text-teal-400 font-bold border-b border-slate-800/60 pb-1">Biometrics & Recovery</h3>
+                                <div>
+                                    <label class="block text-xs text-slate-400 mb-1.5 font-mono">SLEEP DURATION (HOURS)</label>
+                                    <input type="number" step="0.1" id="input-sleep" placeholder="e.g., 7.5" class="w-full bg-slate-950 border border-slate-800 focus:border-teal-500 rounded-lg px-3 py-2 text-sm text-white font-mono placeholder:text-slate-700 outline-none transition-all" required />
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs text-slate-400 mb-1.5 font-mono">
+                                        <span>PHYSICAL SORENESS INDEX</span>
+                                        <span id="soreness-val" class="text-teal-400 font-bold">5/10</span>
+                                    </div>
+                                    <input type="range" min="1" max="10" value="5" id="input-soreness" oninput="document.getElementById('soreness-val').innerText = this.value + '/10'" class="w-full accent-teal-500 bg-slate-950" />
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="space-y-4 pt-2">
+                            <h3 class="text-xs font-mono uppercase tracking-widest text-teal-400 font-bold border-b border-slate-800/60 pb-1">Mental Toughness Briefing</h3>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1.5 font-mono">STRATEGIC INTENT / FOCUS POINT</label>
+                                <textarea rows="2" id="input-intent" placeholder="State your performance focus point for this training sequence..." class="w-full bg-slate-950 border border-slate-800 focus:border-teal-500 rounded-lg px-3 py-2 text-sm text-white placeholder:text-slate-700 outline-none transition-all resize-none" required></textarea>
+                            </div>
+                        </div>
+
+
+                        <div class="pt-4 border-t border-slate-800 flex justify-end gap-3">
+                            <button type="button" onclick="switchSubTab('dashboard')" class="px-4 py-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-lg text-xs font-bold uppercase tracking-wider text-slate-400 transition-colors cursor-pointer">Cancel</button>
+                            <button type="submit" class="px-5 py-2 bg-teal-500 hover:bg-teal-400 text-slate-950 rounded-lg text-xs font-bold uppercase tracking-wider shadow-lg shadow-teal-500/10 transition-colors cursor-pointer">Log To Account</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+
+            <div id="sub-journal" class="sub-view hidden space-y-6">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
+                    <div class="border-b border-slate-800 pb-4">
+                        <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                            <i data-lucide="book-open" class="text-teal-400 w-5 h-5"></i> Personal Mindset Logs
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-1">Historical timeline tracking psychological strategic intents.</p>
+                    </div>
+
+
+                    <div id="journal-feed" class="space-y-4">
+                        <p id="no-journal-msg" class="text-sm text-slate-500 font-mono text-center py-6">No historical entries archived yet.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+
+        <nav class="fixed bottom-0 left-0 right-0 border-t border-slate-800 bg-slate-900/90 backdrop-blur-lg px-4 py-2 z-50">
+            <div class="max-w-md mx-auto flex items-center justify-between">
+                <button onclick="switchSubTab('dashboard')" id="nav-dashboard" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-xl transition-all text-teal-400 bg-teal-500/5 font-medium cursor-pointer">
+                    <i data-lucide="trending-up" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-mono tracking-wider">INDEX</span>
+                </button>
+                
+                <button onclick="switchSubTab('log')" id="nav-log" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-xl transition-all text-slate-500 hover:text-slate-300 cursor-pointer">
+                    <i data-lucide="activity" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-mono tracking-wider">LOG METRICS</span>
+                </button>
+
+
+                <button onclick="switchSubTab('journal')" id="nav-journal" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-xl transition-all text-slate-500 hover:text-slate-300 cursor-pointer">
+                    <i data-lucide="book-open" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-mono tracking-wider">ARCHIVES</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+
+    <script>
+        let currentAccount = null;
+        let authMode = "signup"; // signup | login
+
+
+        // Force icons to map correctly on document render
+        lucide.createIcons();
+
+
+        function toggleAuthMode(mode) {
+            authMode = mode;
+            const title = document.getElementById('auth-submit-btn');
+            const nameField = document.getElementById('name-field');
+            
+            document.getElementById('tab-signup-btn').className = `flex-1 pb-2 font-bold text-center transition-all cursor-pointer ${mode === 'signup' ? 'text-teal-400 border-b-2 border-teal-500' : 'text-slate-500'}`;
+            document.getElementById('tab-login-btn').className = `flex-1 pb-2 font-bold text-center transition-all cursor-pointer ${mode === 'login' ? 'text-teal-400 border-b-2 border-teal-500' : 'text-slate-500'}`;
+
+
+            if (mode === 'login') {
+                nameField.classList.add('hidden');
+                title.innerText = "Authenticate Credentials";
+            } else {
+                nameField.classList.remove('hidden');
+                title.innerText = "Initialize Account";
+            }
+        }
+
+
+        // Handle Account Initialization & Authorization Verification
+        type = "text/javascript"
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim().toLowerCase();
+            const password = document.getElementById('auth-password').value;
+            const name = document.getElementById('auth-name').value.trim() || "Elite Athlete";
+
+
+            let users = JSON.parse(localStorage.getItem('sr_users')) || {};
+
+
+            if (authMode === 'signup') {
+                if (users[email]) {
+                    alert("This operational account already exists. Please login instead.");
+                    return;
+                }
+                // Construct account blueprint tracking metrics architecture
+                users[email] = {
+                    name: name,
+                    password: password,
+                    streak: 0,
+                    totalYards: 0,
+                    sleepLogs: [],
+                    logs: []
+                };
+                localStorage.setItem('sr_users', JSON.stringify(users));
+                alert("Operational Account Mainframe Generated Successfully!");
+            } else {
+                // Login Processing Mode
+                if (!users[email] || users[email].password !== password) {
+                    alert("Invalid System Authorization Credentials.");
+                    return;
+                }
+            }
+
+
+            currentAccount = email;
+            localStorage.setItem('sr_active_session', email);
+            loadDashboardData();
+
+
+            // Toggle Primary Views
+            document.getElementById('auth-page').classList.remove('active');
+            document.getElementById('app-dashboard').classList.add('active');
+            document.getElementById('authForm').reset();
+        }
+
+
+        // View Toggling logic between operational menus
+        function switchSubTab(tabId) {
+            document.querySelectorAll('.sub-view').forEach(view => view.classList.add('hidden'));
+            document.getElementById(`sub-${tabId}`).classList.remove('hidden');
+
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.className = "nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-xl transition-all text-slate-500 hover:text-slate-300 cursor-pointer";
+            });
+            
+            const activeNav = document.getElementById(`nav-${tabId}`);
+            activeNav.className = "nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-xl transition-all text-teal-400 bg-teal-500/5 font-medium cursor-pointer";
+        }
+
+
+        // Process data log metrics directly to targeted local account profile database 
+        function handleLogSubmit(e) {
+            e.preventDefault();
+            let users = JSON.parse(localStorage.getItem('sr_users'));
+            let profile = users[currentAccount];
+
+
+            const yards = parseInt(document.getElementById('input-yards').value) || 0;
+            const stroke = document.getElementById('input-stroke').value;
+            const sleep = parseFloat(document.getElementById('input-sleep').value) || 0;
+            const soreness = parseInt(document.getElementById('input-soreness').value) || 5;
+            const intent = document.getElementById('input-intent').value;
+
+
+            // Compute dynamic algorithm rating structures
+            const sleepScore = Math.min((sleep / 8) * 40, 40);
+            const sorenessScore = ((10 - soreness) / 10) * 30;
+            const workoutScore = yards > 0 ? 30 : 10;
+            const score = Math.round(sleepScore + sorenessScore + workoutScore);
+
+
+            const options = { day: 'numeric', month: 'short', year: 'numeric' };
+            const timestamp = new Date().toLocaleDateString('en-US', options).toUpperCase();
+
+
+            // Structure transaction metadata logs
+            const metricLog = {
+                date: timestamp,
+                yards: yards,
+                stroke: stroke,
+                sleep: sleep,
+                soreness: soreness,
+                intent: intent,
+                mri: score
+            };
+
+
+            profile.logs.unshift(metricLog);
+            profile.streak += 1;
+            profile.totalYards += yards;
+            profile.sleepLogs.push(sleep);
+
+
+            // Re-save status profile metrics blocks array objects
+            users[currentAccount] = profile;
+            localStorage.setItem('sr_users', JSON.stringify(users));
+
+
+            document.getElementById('logForm').reset();
+            document.getElementById('soreness-val').innerText = "5/10";
+            
+            alert("Metrics committed and synchronized securely.");
+            loadDashboardData();
+            switchSubTab('dashboard');
+        }
+
+
+        // System profile loading and compilation pipeline configurations
+        function loadDashboardData() {
+            const users = JSON.parse(localStorage.getItem('sr_users'));
+            const profile = users[currentAccount];
+
+
+            document.getElementById('header-user-name').innerText = profile.name;
+            document.getElementById('header-user-streak').innerText = `${profile.streak}D STREAK`;
+            document.getElementById('stat-yards').innerText = profile.totalYards.toLocaleString();
+
+
+            // Calculate exact dynamic sleep configurations arrays 
+            if (profile.sleepLogs.length > 0) {
+                const totalSleep = profile.sleepLogs.reduce((acc, curr) => acc + curr, 0);
+                document.getElementById('stat-sleep').innerText = (totalSleep / profile.sleepLogs.length).toFixed(1);
+            } else {
+                document.getElementById('stat-sleep').innerText = "0";
+            }
+
+
+            // Populate dashboard profile if a record is initialized
+            if (profile.logs.length > 0) {
+                const activeLog = profile.logs[0];
+                document.getElementById('mri-score-text').innerText = activeLog.mri;
+                document.getElementById('mri-score-text').className = "text-3xl font-black font-mono tracking-tighter text-white";
+                
+                let operationalStatus = "Fully Mission Capable (FMC)";
+                let badgeClass = "bg-emerald-500/10 border-emerald-500/20 text-emerald-400";
+                
+                if (activeLog.mri < 75) {
+                    operationalStatus = "Partially Mission Capable (PMC)";
+                    badgeClass = "bg-amber-500/10 border-amber-500/20 text-amber-400";
+                }
+                if (activeLog.mri < 50) {
+                    operationalStatus = "Non-Mission Capable (NMC)";
+                    badgeClass = "bg-rose-500/10 border-rose-500/20 text-rose-400";
+                }
+
+
+                document.getElementById('mri-status-text').innerText = operationalStatus;
+                document.getElementById('mri-status-badge').className = `mt-4 inline-flex items-center gap-2 px-3 py-1 rounded-md border text-xs font-mono font-bold ${badgeClass}`;
+
+
+                const circle = document.getElementById('progress-circle');
+                circle.setAttribute("stroke", "#14b8a6");
+                circle.style.strokeDashoffset = 251.2 - (251.2 * activeLog.mri) / 100;
+            }
+
+
+            // Build out personal mindset feed structures arrays modules
+            const feed = document.getElementById('journal-feed');
+            if (profile.logs.length > 0) {
+                feed.innerHTML = "";
+                profile.logs.forEach(log => {
+                    const block = document.createElement('div');
+                    block.className = "border-l-2 border-teal-500 bg-slate-950 p-4 rounded-r-xl space-y-2";
+                    block.innerHTML = `
+                        <div class="flex items-center justify-between text-xs font-mono">
+                            <span class="text-teal-400 font-bold">${log.stroke.toUpperCase()} SET DETAILS</span>
+                            <span class="text-slate-500">${log.date}</span>
+                        </div>
+                        <div>
+                            <h4 class="text-[11px] font-mono tracking-wider text-slate-500 uppercase">Strategic Training Objectives:</h4>
+                            <p class="text-sm text-slate-300 italic">"${log.intent}"</p>
+                        </div>
+                        <div class="flex gap-4 pt-1 text-[11px] font-mono text-slate-400">
+                            <span>Vol: ${log.yards.toLocaleString()} yds</span>
+                            <span>Sleep: ${log.sleep} hrs</span>
+                            <span>Soreness: ${log.soreness}/10</span>
+                            <span class="text-teal-400 font-bold">MRI: ${log.mri}%</span>
+                        </div>
+                    `;
+                    feed.appendChild(block);
+                });
+            } else {
+                feed.innerHTML = `<p id="no-journal-msg" class="text-sm text-slate-500 font-mono text-center py-6">No historical entries archived yet.</p>`;
+            }
+        }
+
+
+        function logout() {
+            localStorage.removeItem('sr_active_session');
+            currentAccount = null;
+            document.getElementById('app-dashboard').classList.remove('active');
+            document.getElementById('auth-page').classList.add('active');
+        }
+
+
+        // Session validation baseline loop execution
+        const preservedSession = localStorage.getItem('sr_active_session');
+        if (preservedSession) {
+            currentAccount = preservedSession;
+            loadDashboardData();
+            document.getElementById('auth-page').classList.remove('active');
+            document.getElementById('app-dashboard').classList.add('active');
+        }
+    </script>
+</body>
+</html>
